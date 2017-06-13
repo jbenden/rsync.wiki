@@ -1,0 +1,40 @@
+Welcome to Rsync
+================
+
+This project has the single goal of native support for the Windows platform; while providing fixes and updates for all the other platforms the `upstream Samba project <https://rsync.samba.org/>`_ supports. All efforts are in progress of being accepted upstream; however, the `Samba ticket 12755 <https://bugzilla.samba.org/show_bug.cgi?id=12755>`_ has stalled.
+
+.. contents:: **Topics**
+   :backlinks: top
+
+Supported Features
+------------------
+
+- Correct handling of source and destination UNC paths; from the arguments specified on the command-line.
+- Symbolic links as true NTFS reparse-points.
+- Improved speed traversing directories and gathering file information (stat/lstat)
+- Support for very long paths, like Linux and other POSIX systems [mostly limited to 64K characters on Windows Vista and later. Windows 10 supports unlimited length paths, when a registry key is enabled.]
+- Correct handling of system code page, with internal UTF-8 handling.
+- No compiler warnings when ``-Wall -Wextra -Werror`` is specified with `CFLAGS`.
+- At the time, all files marked as system files, are skipped during processing. If you would like to see full `cloning` support, please file a new issue on the project page at GitHub.
+
+.. caution::
+  Do not attempt to specify ``-Werror`` to the ``configure`` script, as various Autoconf tests will randomly cause incorrect system detection and the ultimate failure in the build of the software.
+
+Symbolic Links
+--------------
+
+While the Windows platform does support symbolic links, Microsoft has opted to disable their support by default. In order to enable symbolic links with Rsync, the Windows Group Policy editor must be employed to enable their usage by either all users or the administrator. It should be noted that Windows 10 Home edition does not include the Group Policy editor; but rather Microsoft only provides the administrative tool with Windows 10 Pro. However, their are resources available on the web that discuss how to enable them with the Home edition, so searching is your friend [due to fear of lawsuit, I am unable to provide direct links to working around this "issue".]
+
+If you find yourself seeing Rsync errors mentioning error code 1314, it is likely due to the above comments.
+
+VSS Snapshot Backups
+--------------------
+
+The most ideal method of performing backups on Windows is to utilize VSS snapshots as the `source` location to backup from. As this functionality is not yet included, additional tools are required. By utilizing VSS snapshots, all of your precious files are guaranteed to be consistently copied, and without spurious access/sharing violation errors, to your destination location.
+
+To utilize VSS snapshots, it is recommended to download the Windows Platform SDK for Windows 8.1. This platform SDK includes a tool called ``vshadow.exe`` that may be utilized in a controlling PowerShell or MS Batch file; to achieve the above goal.
+
+View Microsoft's documentation on ``vshadow.exe`` and how it may ultimately call another program while a VSS snapshot is opened and automatically closed after your inner execution of ``Rsync`` completes.
+
+.. attention::
+  There is a planned future version of ``Rsync`` that will include this functionality. It is currently unknown when this planned feature will be implemented.
